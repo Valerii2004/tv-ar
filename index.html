@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TV on Your Wall</title>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<style>
+  :root { --bg:#f6f5f2; --fg:#151515; --muted:#666; --card:#fff; --accent:#e8590c; --line:#ddd; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#121212; --fg:#f2f2f2; --muted:#aaa; --card:#1d1d1d; --line:#333; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:560px; margin:0 auto; padding:16px; }
+  h1 { font-size:24px; margin:8px 0 4px; }
+  p.sub { color:var(--muted); margin:0 0 16px; }
+  .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .grid button { padding:14px 0; font-size:17px; font-weight:600; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--fg); }
+  .grid button.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  h2 { font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:18px 0 8px; }
+  model-viewer { width:100%; height:300px; background:var(--card); border-radius:16px; margin-top:16px; --poster-color:transparent; }
+  .size { text-align:center; margin:10px 0 0; font-weight:600; }
+  #ar { display:block; width:100%; margin-top:14px; padding:18px; font-size:19px; font-weight:700; border:0; border-radius:14px; background:var(--accent); color:#fff; }
+  .hint { color:var(--muted); font-size:14px; margin-top:12px; }
+  .warn { display:none; background:#fff3cd; color:#5c4400; padding:12px; border-radius:12px; margin-top:12px; font-size:14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>See the TV on your wall</h1>
+  <p class="sub">Pick a size, tap the button, point your iPhone at the wall. Real size 1:1.</p>
+
+  <h2>Regular TV</h2>
+  <div class="grid" id="tv"></div>
+  <h2>Samsung The Frame</h2>
+  <div class="grid" id="frame"></div>
+
+  <model-viewer id="mv" src="models/tv65.glb" ar ar-modes="quick-look webxr scene-viewer"
+    ar-placement="wall" ar-scale="fixed" camera-controls shadow-intensity="0.6"
+    camera-orbit="0deg 80deg auto" alt="TV model">
+    <button slot="ar-button" id="ar">📱 View on my wall</button>
+  </model-viewer>
+  <p class="size" id="size"></p>
+  <div class="warn" id="noar">AR is not available in this browser. Open this page in <b>Safari on iPhone</b>.</div>
+  <p class="hint">Point the camera at the wall and move the phone slowly until the TV appears. Drag to move it up or down. Measure the final height with a tape measure before drilling.</p>
+</main>
+<script>
+  const sizes = {
+    tv43:[96.2,54.6], tv50:[111.7,63.3], tv55:[122.8,69.5], tv65:[144.9,81.9], tv75:[167.0,94.4], tv85:[189.2,106.9],
+    frame55:[123.8,71.0], frame65:[145.2,83.2]
+  };
+  const mv = document.getElementById('mv'), sz = document.getElementById('size');
+  function pick(id, btn) {
+    mv.src = 'models/' + id + '.glb';
+    document.querySelectorAll('.grid button').forEach(b => b.classList.remove('on'));
+    btn.classList.add('on');
+    const [w,h] = sizes[id];
+    sz.textContent = `${w} × ${h} cm  (${(w/2.54).toFixed(1)}" × ${(h/2.54).toFixed(1)}")`;
+  }
+  for (const [k] of Object.entries(sizes)) {
+    const b = document.createElement('button');
+    b.textContent = k.replace(/\D/g,'') + '"';
+    b.onclick = () => pick(k, b);
+    document.getElementById(k.startsWith('frame') ? 'frame' : 'tv').appendChild(b);
+    if (k === 'tv65') pick(k, b);
+  }
+  mv.addEventListener('load', () => { if (!mv.canActivateAR) document.getElementById('noar').style.display = 'block'; });
+</script>
+</body>
+</html>
